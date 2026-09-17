@@ -67,19 +67,19 @@ export const Navbar: React.FC = () => {
         <div className="flex items-center justify-between h-16">
           {/* Logo & Brand */}
           <div className="flex items-center space-x-3 cursor-pointer" onClick={() => navigate('/')}>
-            <img src="/assets/favicons/logo.svg" alt="Adhera logo" className="w-9 h-9 rounded-xl shadow-glow" />
+            <img src="/assets/favicons/logo.svg" alt="Adhera logo" width="36" height="36" className="w-9 h-9 rounded-xl shadow-glow shrink-0" />
             <div className="flex flex-col">
               <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-white via-on-surface to-primary bg-clip-text text-transparent">
                 Adhera
               </span>
-              <span className="text-[10px] uppercase font-semibold tracking-wider text-primary/80 -mt-1">
-                {role}
+              <span className="text-[10px] uppercase font-semibold tracking-wider text-primary/80 -mt-1 h-3.5 inline-block">
+                {role || 'patient'}
               </span>
             </div>
           </div>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center space-x-1">
+          <div className="hidden md:flex items-center space-x-1 min-h-[40px]">
             {links.map((link) => {
               const Icon = link.icon;
               const isActive = location.pathname === link.to;
@@ -94,7 +94,7 @@ export const Navbar: React.FC = () => {
                       : 'text-on-surface-variant hover:text-white hover:bg-white/5'
                   )}
                 >
-                  <Icon className={clsx('w-4 h-4', isActive ? 'text-primary' : 'text-on-surface-variant')} />
+                  <Icon className={clsx('w-4 h-4 shrink-0', isActive ? 'text-primary' : 'text-on-surface-variant')} />
                   <span>{link.label}</span>
                 </NavLink>
               );
@@ -134,8 +134,8 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* User Pill */}
-            <div className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-surface-container border border-white/5">
-              <div className="w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-bold uppercase">
+            <div className="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-surface-container border border-white/5 h-8 min-w-[100px]">
+              <div className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px] font-bold uppercase shrink-0">
                 {user?.full_name?.charAt(0) || user?.email?.charAt(0) || 'U'}
               </div>
               <span className="text-xs font-medium text-on-surface max-w-[120px] truncate">

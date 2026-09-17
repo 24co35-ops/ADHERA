@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,10 +6,21 @@
   body {
     @apply bg-surface text-on-surface font-sans antialiased selection:bg-primary/30 selection:text-primary-light min-h-screen overflow-x-hidden;
     background-color: #111318;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 @layer utilities {
+  .table-container-stable {
+    min-height: 380px;
+  }
+  .card-container-stable {
+    min-height: 280px;
+  }
+  .stat-card-stable {
+    min-height: 120px;
+  }
+
   .glass-card {
     background: rgba(255, 255, 255, 0.04);
     backdrop-filter: blur(16px);

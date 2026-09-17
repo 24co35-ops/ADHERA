@@ -41,7 +41,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div className="min-h-screen bg-surface flex flex-col justify-between">
       <Navbar />
-      <main className="flex-1 pb-16">{children}</main>
+      <main className="flex-1 pb-16 min-h-[calc(100vh-4rem-5rem)]">{children}</main>
       <Footer />
     </div>
   );

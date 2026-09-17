@@ -267,14 +267,26 @@ export const FeedbackPage: React.FC = () => {
 
         {/* Right 1 Col: Past Reports */}
         <div>
-          <GlassCard className="p-6">
+          <GlassCard className="p-6 min-h-[480px]">
             <h2 className="text-base font-bold text-white mb-4 pb-3 border-b border-white/10">
               Past Feedback History
             </h2>
 
             {loading ? (
-              <div className="py-10 text-center">
-                <div className="w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full animate-spin mx-auto" />
+              <div className="space-y-3">
+                {Array.from({ length: 3 }).map((_, idx) => (
+                  <div
+                    key={`fb-skel-${idx}`}
+                    className="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs space-y-2 animate-pulse"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="h-3.5 w-24 bg-white/15 rounded" />
+                      <div className="h-4 w-16 bg-white/10 rounded-full" />
+                    </div>
+                    <div className="h-3 w-full bg-white/10 rounded" />
+                    <div className="h-2.5 w-32 bg-white/10 rounded pt-1" />
+                  </div>
+                ))}
               </div>
             ) : feedbackList.length === 0 ? (
               <p className="text-xs text-on-surface-variant text-center py-6">

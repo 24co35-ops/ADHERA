@@ -186,50 +186,66 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Global Telemetry Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <GlassCard className="p-5">
+        <GlassCard className="p-5 min-h-[120px] flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
               {t('admin.total_accounts')}
             </span>
             <Users className="w-4 h-4 text-primary" />
           </div>
-          <div className="mt-3 text-3xl font-extrabold text-white">{users.length}</div>
+          {loading ? (
+            <div className="h-8 w-16 bg-white/10 rounded animate-pulse mt-2" />
+          ) : (
+            <div className="mt-3 text-3xl font-extrabold text-white">{users.length}</div>
+          )}
           <span className="text-[11px] text-on-surface-variant mt-1 block">{t('admin.active_on_platform')}</span>
         </GlassCard>
 
-        <GlassCard className="p-5">
+        <GlassCard className="p-5 min-h-[120px] flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
               {t('admin.active_patients')}
             </span>
             <UserCheck className="w-4 h-4 text-secondary" />
           </div>
-          <div className="mt-3 text-3xl font-extrabold text-white">{patientsList.length}</div>
+          {loading ? (
+            <div className="h-8 w-16 bg-white/10 rounded animate-pulse mt-2" />
+          ) : (
+            <div className="mt-3 text-3xl font-extrabold text-white">{patientsList.length}</div>
+          )}
           <span className="text-[11px] text-secondary mt-1 block">{t('admin.registered_patients')}</span>
         </GlassCard>
 
-        <GlassCard className="p-5">
+        <GlassCard className="p-5 min-h-[120px] flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
               {t('admin.care_providers')}
             </span>
             <Stethoscope className="w-4 h-4 text-tertiary" />
           </div>
-          <div className="mt-3 text-3xl font-extrabold text-white">{verifiedProvidersList.length}</div>
+          {loading ? (
+            <div className="h-8 w-16 bg-white/10 rounded animate-pulse mt-2" />
+          ) : (
+            <div className="mt-3 text-3xl font-extrabold text-white">{verifiedProvidersList.length}</div>
+          )}
           <span className="text-[11px] text-tertiary mt-1 block">{t('admin.verified_doctors')}</span>
         </GlassCard>
 
-        <GlassCard className="p-5">
+        <GlassCard className="p-5 min-h-[120px] flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
               {t('admin.system_health')}
             </span>
             <Server className="w-4 h-4 text-status-success" />
           </div>
-          <div className="mt-3 text-2xl font-extrabold text-status-success flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-status-success animate-pulse" />
-            <span>{healthStatus?.status === 'ok' ? t('admin.healthy') : t('admin.operational')}</span>
-          </div>
+          {loading ? (
+            <div className="h-8 w-20 bg-white/10 rounded animate-pulse mt-2" />
+          ) : (
+            <div className="mt-3 text-2xl font-extrabold text-status-success flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-status-success animate-pulse" />
+              <span>{healthStatus?.status === 'ok' ? t('admin.healthy') : t('admin.operational')}</span>
+            </div>
+          )}
           <span className="text-[11px] text-on-surface-variant mt-1 block">DB: {healthStatus?.db || 'ok'}</span>
         </GlassCard>
       </div>
@@ -328,7 +344,7 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto">
+        <div className="mt-4 overflow-x-auto min-h-[380px]">
           <table className="w-full text-left text-xs text-on-surface">
             <thead>
               <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-on-surface-variant">
@@ -340,60 +356,88 @@ export const AdminDashboard: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {filteredUsers.map((u) => (
-                <tr key={u.id} className="hover:bg-white/5 transition-colors">
-                  <td className="py-3 px-4">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold uppercase text-xs">
-                        {u.full_name?.charAt(0) || u.email?.charAt(0) || 'U'}
+              {loading ? (
+                Array.from({ length: 6 }).map((_, i) => (
+                  <tr key={`admin-skel-${i}`} className="animate-pulse">
+                    <td className="py-3 px-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 rounded-full bg-white/10 shrink-0" />
+                        <div className="space-y-1.5">
+                          <div className="w-28 h-3.5 bg-white/10 rounded" />
+                          <div className="w-36 h-2.5 bg-white/5 rounded" />
+                        </div>
                       </div>
-                      <div>
-                        <span className="font-bold text-white block">{u.full_name || t('admin.anonymous')}</span>
-                        <span className="text-[11px] text-on-surface-variant">{u.email}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                        u.role === 'admin'
-                          ? 'bg-tertiary/20 text-tertiary'
-                          : u.role === 'provider'
-                          ? 'bg-secondary/20 text-secondary'
-                          : 'bg-primary/20 text-primary'
-                      }`}
-                    >
-                      {u.role === 'admin'
-                        ? t('directory.role_admin')
-                        : u.role === 'provider'
-                        ? t('directory.role_provider')
-                        : t('directory.role_patient')}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-on-surface-variant">{u.timezone || 'UTC'}</td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`risk-badge-pill text-[10px] ${
-                        u.is_active ? 'low' : 'critical'
-                      }`}
-                    >
-                      {u.is_active ? t('admin.active') : t('admin.suspended')}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <button
-                      onClick={() => handleToggleUserStatus(u.id, u.is_active)}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold ${
-                        u.is_active
-                          ? 'bg-status-error/10 text-status-error hover:bg-status-error/20'
-                          : 'bg-status-success/10 text-status-success hover:bg-status-success/20'
-                      }`}
-                    >
-                      {u.is_active ? t('admin.deactivate') : t('admin.activate')}
-                    </button>
+                    </td>
+                    <td className="py-3 px-4"><div className="w-16 h-5 bg-white/10 rounded-full" /></td>
+                    <td className="py-3 px-4"><div className="w-12 h-3.5 bg-white/10 rounded" /></td>
+                    <td className="py-3 px-4"><div className="w-14 h-5 bg-white/10 rounded-full" /></td>
+                    <td className="py-3 px-4 text-right"><div className="w-16 h-6 bg-white/10 rounded-lg ml-auto" /></td>
+                  </tr>
+                ))
+              ) : filteredUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-16 text-center text-on-surface-variant">
+                    <UserX className="w-10 h-10 mx-auto mb-2 opacity-40" />
+                    <p className="font-semibold text-white">{t('admin.no_users_found')}</p>
+                    <p className="text-xs text-on-surface-variant mt-1">{t('admin.no_users_match')}</p>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredUsers.map((u) => (
+                  <tr key={u.id} className="hover:bg-white/5 transition-colors">
+                    <td className="py-3 px-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold uppercase text-xs shrink-0">
+                          {u.full_name?.charAt(0) || u.email?.charAt(0) || 'U'}
+                        </div>
+                        <div>
+                          <span className="font-bold text-white block">{u.full_name || t('admin.anonymous')}</span>
+                          <span className="text-[11px] text-on-surface-variant">{u.email}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          u.role === 'admin'
+                            ? 'bg-tertiary/20 text-tertiary'
+                            : u.role === 'provider'
+                            ? 'bg-secondary/20 text-secondary'
+                            : 'bg-primary/20 text-primary'
+                        }`}
+                      >
+                        {u.role === 'admin'
+                          ? t('directory.role_admin')
+                          : u.role === 'provider'
+                          ? t('directory.role_provider')
+                          : t('directory.role_patient')}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-on-surface-variant">{u.timezone || 'UTC'}</td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`risk-badge-pill text-[10px] ${
+                          u.is_active ? 'low' : 'critical'
+                        }`}
+                      >
+                        {u.is_active ? t('admin.active') : t('admin.suspended')}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        onClick={() => handleToggleUserStatus(u.id, u.is_active)}
+                        className={`px-3 py-1 rounded-lg text-xs font-semibold ${
+                          u.is_active
+                            ? 'bg-status-error/10 text-status-error hover:bg-status-error/20'
+                            : 'bg-status-success/10 text-status-success hover:bg-status-success/20'
+                        }`}
+                      >
+                        {u.is_active ? t('admin.deactivate') : t('admin.activate')}
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

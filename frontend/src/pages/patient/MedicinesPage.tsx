@@ -312,12 +312,34 @@ export const MedicinesPage: React.FC = () => {
 
       {/* Medicines Grid */}
       {loading ? (
-        <div className="py-20 text-center space-y-3">
-          <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-on-surface-variant">Loading your prescriptions...</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[280px]">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <GlassCard key={`med-skel-${idx}`} className="p-6 flex flex-col justify-between space-y-4 animate-pulse min-h-[260px]">
+              <div>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 rounded-xl bg-white/10 shrink-0" />
+                    <div className="space-y-1.5">
+                      <div className="h-4 w-28 bg-white/15 rounded" />
+                      <div className="h-3 w-16 bg-white/10 rounded" />
+                    </div>
+                  </div>
+                  <div className="h-5 w-14 bg-white/10 rounded-full" />
+                </div>
+                <div className="mt-4 pt-3 border-t border-white/5 space-y-2.5">
+                  <div className="h-3 w-full bg-white/10 rounded" />
+                  <div className="h-3 w-3/4 bg-white/10 rounded" />
+                </div>
+              </div>
+              <div className="pt-4 border-t border-white/10 flex justify-end gap-2">
+                <div className="h-7 w-16 bg-white/10 rounded-lg" />
+                <div className="h-7 w-16 bg-white/10 rounded-lg" />
+              </div>
+            </GlassCard>
+          ))}
         </div>
       ) : medicines.length === 0 ? (
-        <GlassCard className="p-12 text-center space-y-4">
+        <GlassCard className="p-12 text-center space-y-4 min-h-[280px] flex flex-col items-center justify-center">
           <Pill className="w-12 h-12 text-on-surface-variant mx-auto opacity-40" />
           <h3 className="text-base font-bold text-white">{t('medicines.empty')}</h3>
           <p className="text-xs text-on-surface-variant max-w-sm mx-auto">
@@ -332,7 +354,7 @@ export const MedicinesPage: React.FC = () => {
           </button>
         </GlassCard>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 min-h-[280px]">
           {medicines.map((med) => (
             <GlassCard key={med.id} className="p-6 flex flex-col justify-between space-y-4">
               <div>

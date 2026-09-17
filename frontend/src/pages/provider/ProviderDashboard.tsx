@@ -223,33 +223,59 @@ export const ProviderDashboard: React.FC = () => {
           </div>
         </div>
 
-        {loading ? (
-          <div className="py-12 text-center">
-            <div className="w-8 h-8 border-3 border-primary/20 border-t-primary rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-on-surface-variant mt-2">{t('provider.loading_roster')}</p>
-          </div>
-        ) : filteredPatients.length === 0 ? (
-          <div className="py-12 text-center space-y-2">
-            <Users className="w-10 h-10 text-on-surface-variant/40 mx-auto" />
-            <p className="text-sm font-semibold text-white">{t('provider.no_patients')}</p>
-            <p className="text-xs text-on-surface-variant">
-              {t('provider.no_patients_sub')}
-            </p>
-          </div>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs text-on-surface">
-              <thead>
-                <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-on-surface-variant">
-                  <th className="py-3 px-4 font-semibold">{t('provider.col_patient')}</th>
-                  <th className="py-3 px-4 font-semibold">{t('provider.col_contact_tz')}</th>
-                  <th className="py-3 px-4 font-semibold">{t('provider.col_adherence')}</th>
-                  <th className="py-3 px-4 font-semibold">{t('provider.col_active_rx')}</th>
-                  <th className="py-3 px-4 font-semibold text-right">{t('provider.col_actions')}</th>
+        <div className="mt-4 overflow-x-auto min-h-[380px]">
+          <table className="w-full text-left text-xs text-on-surface">
+            <thead>
+              <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-on-surface-variant">
+                <th className="py-3 px-4 font-semibold">{t('provider.col_patient')}</th>
+                <th className="py-3 px-4 font-semibold">{t('provider.col_contact_tz')}</th>
+                <th className="py-3 px-4 font-semibold">{t('provider.col_adherence')}</th>
+                <th className="py-3 px-4 font-semibold">{t('provider.col_active_rx')}</th>
+                <th className="py-3 px-4 font-semibold text-right">{t('provider.col_actions')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {loading ? (
+                Array.from({ length: 5 }).map((_, idx) => (
+                  <tr key={`provider-skel-${idx}`} className="animate-pulse">
+                    <td className="py-3 px-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 rounded-full bg-white/10 shrink-0" />
+                        <div className="space-y-1.5 flex-1">
+                          <div className="h-3 w-28 bg-white/15 rounded" />
+                          <div className="h-2.5 w-36 bg-white/10 rounded" />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-3 w-16 bg-white/10 rounded" />
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center space-x-2">
+                        <div className="h-3 w-8 bg-white/15 rounded" />
+                        <div className="w-16 bg-white/10 rounded-full h-1.5" />
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="h-5 w-12 bg-white/10 rounded-full" />
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <div className="h-7 w-20 bg-white/10 rounded-lg ml-auto" />
+                    </td>
+                  </tr>
+                ))
+              ) : filteredPatients.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="py-12 text-center">
+                    <Users className="w-10 h-10 text-on-surface-variant/40 mx-auto mb-2" />
+                    <p className="text-sm font-semibold text-white">{t('provider.no_patients')}</p>
+                    <p className="text-xs text-on-surface-variant mt-1">
+                      {t('provider.no_patients_sub')}
+                    </p>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {filteredPatients.map((patient) => {
+              ) : (
+                filteredPatients.map((patient) => {
                   const rate = patient.adherence_rate ?? 100;
                   const isWarning = rate < 70;
                   return (
@@ -260,7 +286,7 @@ export const ProviderDashboard: React.FC = () => {
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center space-x-3">
-                          <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold uppercase text-xs">
+                          <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold uppercase text-xs shrink-0">
                             {patient.full_name?.charAt(0) || 'P'}
                           </div>
                           <div>
@@ -314,11 +340,11 @@ export const ProviderDashboard: React.FC = () => {
                       </td>
                     </tr>
                   );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </GlassCard>
     </div>
   );

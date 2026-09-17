@@ -197,7 +197,7 @@ export const PatientDashboard: React.FC = () => {
       {/* Key Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Weekly Adherence */}
-        <GlassCard className="p-5 flex flex-col justify-between" glow={stats?.weekly_warning ? 'amber' : 'cyan'}>
+        <GlassCard className="p-5 flex flex-col justify-between min-h-[120px]" glow={stats?.weekly_warning ? 'amber' : 'cyan'}>
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
               {t('stat.overall_adherence')}
@@ -205,9 +205,13 @@ export const PatientDashboard: React.FC = () => {
             <TrendingUp className="w-4 h-4 text-primary" />
           </div>
           <div className="mt-3 flex items-baseline space-x-2">
-            <span className="text-3xl font-extrabold text-white tracking-tight">
-              {stats?.weekly_adherence ?? 100}%
-            </span>
+            {loading ? (
+              <div className="h-8 w-16 bg-white/10 rounded animate-pulse" />
+            ) : (
+              <span className="text-3xl font-extrabold text-white tracking-tight">
+                {stats?.weekly_adherence ?? 100}%
+              </span>
+            )}
             <span className="text-[11px] text-primary font-medium">{t('stat.weekly_rate')}</span>
           </div>
           <div className="mt-2 w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
@@ -219,7 +223,7 @@ export const PatientDashboard: React.FC = () => {
         </GlassCard>
 
         {/* Day Streak */}
-        <GlassCard className="p-5 flex flex-col justify-between">
+        <GlassCard className="p-5 flex flex-col justify-between min-h-[120px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
               {t('stat.day_streak')}
@@ -227,9 +231,13 @@ export const PatientDashboard: React.FC = () => {
             <Flame className="w-4 h-4 text-status-warning" />
           </div>
           <div className="mt-3 flex items-baseline space-x-2">
-            <span className="text-3xl font-extrabold text-white tracking-tight">
-              {stats?.streak ?? 0}
-            </span>
+            {loading ? (
+              <div className="h-8 w-12 bg-white/10 rounded animate-pulse" />
+            ) : (
+              <span className="text-3xl font-extrabold text-white tracking-tight">
+                {stats?.streak ?? 0}
+              </span>
+            )}
             <span className="text-[11px] text-on-surface-variant">{t('stat.consecutive_days')}</span>
           </div>
           <span className="text-[11px] text-status-warning font-semibold mt-2 flex items-center gap-1">
@@ -239,7 +247,7 @@ export const PatientDashboard: React.FC = () => {
         </GlassCard>
 
         {/* Missed this month */}
-        <GlassCard className="p-5 flex flex-col justify-between">
+        <GlassCard className="p-5 flex flex-col justify-between min-h-[120px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
               {t('stat.missed_this_month')}
@@ -247,9 +255,13 @@ export const PatientDashboard: React.FC = () => {
             <XCircle className="w-4 h-4 text-status-error" />
           </div>
           <div className="mt-3 flex items-baseline space-x-2">
-            <span className="text-3xl font-extrabold text-white tracking-tight">
-              {stats?.missed_this_month ?? 0}
-            </span>
+            {loading ? (
+              <div className="h-8 w-12 bg-white/10 rounded animate-pulse" />
+            ) : (
+              <span className="text-3xl font-extrabold text-white tracking-tight">
+                {stats?.missed_this_month ?? 0}
+              </span>
+            )}
             <span className="text-[11px] text-on-surface-variant">{t('stat.doses_missed')}</span>
           </div>
           <span className="text-[11px] text-on-surface-variant mt-2">
@@ -258,7 +270,7 @@ export const PatientDashboard: React.FC = () => {
         </GlassCard>
 
         {/* Due Today */}
-        <GlassCard className="p-5 flex flex-col justify-between">
+        <GlassCard className="p-5 flex flex-col justify-between min-h-[120px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
               {t('stat.due_today')}
@@ -266,9 +278,13 @@ export const PatientDashboard: React.FC = () => {
             <Calendar className="w-4 h-4 text-secondary" />
           </div>
           <div className="mt-3 flex items-baseline space-x-2">
-            <span className="text-3xl font-extrabold text-white tracking-tight">
-              {stats?.today_taken ?? 0}/{stats?.today_total ?? 0}
-            </span>
+            {loading ? (
+              <div className="h-8 w-16 bg-white/10 rounded animate-pulse" />
+            ) : (
+              <span className="text-3xl font-extrabold text-white tracking-tight">
+                {stats?.today_taken ?? 0}/{stats?.today_total ?? 0}
+              </span>
+            )}
             <span className="text-[11px] text-secondary font-medium">{t('stat.completed')}</span>
           </div>
           <div className="mt-2 w-full bg-white/5 rounded-full h-1.5 overflow-hidden">
@@ -311,8 +327,27 @@ export const PatientDashboard: React.FC = () => {
             </div>
 
             {/* Doses List */}
-            <div className="mt-4 space-y-3">
-              {upcomingDoses.length === 0 ? (
+            <div className="mt-4 space-y-3 min-h-[160px]">
+              {loading ? (
+                Array.from({ length: 2 }).map((_, idx) => (
+                  <div
+                    key={`dose-skel-${idx}`}
+                    className="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pulse"
+                  >
+                    <div className="flex items-start space-x-3.5">
+                      <div className="w-10 h-10 rounded-xl bg-white/10 shrink-0" />
+                      <div className="space-y-2">
+                        <div className="h-4 w-32 bg-white/15 rounded" />
+                        <div className="h-3 w-24 bg-white/10 rounded" />
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2 shrink-0">
+                      <div className="h-8 w-20 bg-white/10 rounded-xl" />
+                      <div className="h-8 w-16 bg-white/10 rounded-xl" />
+                    </div>
+                  </div>
+                ))
+              ) : upcomingDoses.length === 0 ? (
                 <div className="py-10 text-center text-on-surface-variant space-y-2">
                   <CheckCircle className="w-10 h-10 text-status-success mx-auto opacity-75" />
                   <p className="text-sm font-medium">{t('schedule.all_done')}</p>

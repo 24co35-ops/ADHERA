@@ -8,7 +8,7 @@ export const Footer: React.FC = () => {
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Brand & Copyright */}
         <div className="flex items-center space-x-2">
-          <img src="/assets/favicons/logo.svg" alt="Adhera logo" className="w-6 h-6 rounded-lg" />
+          <img src="/assets/favicons/logo.svg" alt="Adhera logo" width="24" height="24" className="w-6 h-6 rounded-lg shrink-0" />
           <span className="font-bold text-white tracking-tight">Adhera</span>
           <span className="text-on-surface-variant">© {new Date().getFullYear()} All rights reserved.</span>
         </div>

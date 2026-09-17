@@ -189,9 +189,9 @@ export const ProviderPatientDetail: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-surface flex items-center justify-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center space-y-3">
-          <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin shadow-glow" />
           <p className="text-xs text-on-surface-variant">{t('provider.loading_chart')}</p>
         </div>
       </div>

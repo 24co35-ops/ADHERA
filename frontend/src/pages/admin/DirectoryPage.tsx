@@ -193,7 +193,7 @@ export const DirectoryPage: React.FC = () => {
 
       {/* Directory Table */}
       <GlassCard className="overflow-hidden p-0">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto min-h-[440px]">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
@@ -209,11 +209,11 @@ export const DirectoryPage: React.FC = () => {
             <tbody className="divide-y divide-white/5 text-xs sm:text-sm">
               {loading ? (
                 // Skeletons
-                Array.from({ length: 5 }).map((_, i) => (
+                Array.from({ length: 6 }).map((_, i) => (
                   <tr key={`skeleton-${i}`} className="animate-pulse">
                     <td className="py-4 px-4 sm:px-6">
                       <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 rounded-full bg-white/10" />
+                        <div className="w-9 h-9 rounded-full bg-white/10 shrink-0" />
                         <div className="space-y-1.5">
                           <div className="w-28 h-3.5 bg-white/10 rounded" />
                           <div className="w-36 h-2.5 bg-white/5 rounded" />
@@ -222,15 +222,15 @@ export const DirectoryPage: React.FC = () => {
                     </td>
                     <td className="py-4 px-4"><div className="w-16 h-5 bg-white/10 rounded-full" /></td>
                     <td className="py-4 px-4"><div className="w-14 h-5 bg-white/10 rounded-full" /></td>
-                    <td className="py-4 px-4"><div className="w-20 h-3 bg-white/10 rounded" /></td>
-                    <td className="py-4 px-4"><div className="w-16 h-3 bg-white/10 rounded" /></td>
-                    <td className="py-4 px-4"><div className="w-24 h-3 bg-white/10 rounded" /></td>
+                    <td className="py-4 px-4"><div className="w-20 h-3.5 bg-white/10 rounded" /></td>
+                    <td className="py-4 px-4"><div className="w-16 h-3.5 bg-white/10 rounded" /></td>
+                    <td className="py-4 px-4"><div className="w-24 h-3.5 bg-white/10 rounded" /></td>
                     <td className="py-4 px-4 sm:px-6 text-right"><div className="w-12 h-6 bg-white/10 rounded ml-auto" /></td>
                   </tr>
                 ))
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-on-surface-variant">
+                  <td colSpan={7} className="py-20 text-center text-on-surface-variant">
                     <UserX className="w-10 h-10 mx-auto mb-3 opacity-40 text-on-surface-variant" />
                     <p className="text-sm font-semibold text-white">{t('directory.no_users')}</p>
                     <p className="text-xs text-on-surface-variant mt-1">
