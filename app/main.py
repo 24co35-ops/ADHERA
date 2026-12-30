@@ -1,27 +1,14 @@
-import os
-
-import sentry_sdk
-
-sentry_sdk.init(
-    dsn=os.environ.get(
-        "SENTRY_DSN",
-        "https://4487cf8de0511a9f52665685aebdc2b3@o4511619543465984.ingest.de.sentry.io/4512083369263184",
-    ),
-    send_default_pii=True,
-    enable_logs=True,
-    traces_sample_rate=1.0,
-    profile_session_sample_rate=1.0,
-    profile_lifecycle="trace",
-    environment=os.environ.get("ENVIRONMENT", "development"),
-)
-
 import contextvars
+import json
 import logging
+import os
+import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 import httpx
+import sentry_sdk
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -58,17 +45,37 @@ from app.services.adherence_intelligence.intelligence_router import (
 )
 from app.wellness.router import router as wellness_router
 
+_sentry_dsn = os.environ.get("SENTRY_DSN", "").strip()
+_env = os.environ.get("ENVIRONMENT", "development").lower()
+# ponytail: only enable Sentry when explicitly configured; keep PII off for health data
+if _sentry_dsn:
+    sentry_sdk.init(
+        dsn=_sentry_dsn,
+        send_default_pii=False,
+        enable_logs=True,  # pyrefly: ignore[unexpected-keyword]
+        traces_sample_rate=float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0.1" if _env == "production" else "1.0")),
+        environment=_env,
+    )
+
 request_id_ctx = contextvars.ContextVar("request_id", default="-")
 
-class RequestIDFilter(logging.Filter):
-    def filter(self, record):
-        record.request_id = request_id_ctx.get()
-        return True
 
-# Set up logging formatter to include [Request-ID]
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        payload = {
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "request_id": request_id_ctx.get(),
+            "message": record.getMessage(),
+        }
+        if record.exc_info:
+            payload["exc"] = self.formatException(record.exc_info)
+        return json.dumps(payload)
+
+
 handler = logging.StreamHandler()
-handler.setFormatter(logging.Formatter("%(levelname)s     %(name)s [%(request_id)s] - %(message)s"))
-handler.addFilter(RequestIDFilter())
+handler.setFormatter(JsonFormatter())
 
 root_logger = logging.getLogger()
 root_logger.setLevel(logging.INFO)
@@ -76,13 +83,26 @@ root_logger.handlers = [handler]
 
 logger = logging.getLogger("adhera.main")
 
+_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+}
+
+
 class RequestIDMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         request_id = request.headers.get("X-Request-ID", str(uuid.uuid4()))
         token = request_id_ctx.set(request_id)
+        start = time.perf_counter()
         try:
             response = await call_next(request)
+            duration_ms = round((time.perf_counter() - start) * 1000, 1)
             response.headers["X-Request-ID"] = request_id
+            for k, v in _SECURITY_HEADERS.items():
+                response.headers.setdefault(k, v)
+            log_fn = logger.warning if duration_ms >= 3000 else logger.info
+            log_fn("%s %s %d %.1fms", request.method, request.url.path, response.status_code, duration_ms)
             return response
         finally:
             request_id_ctx.reset(token)
@@ -250,10 +270,4 @@ app.include_router(assignments_router, prefix="/v1")
 app.include_router(wellness_router, prefix="/v1/wellness", tags=["wellness"])
 app.include_router(chat_router, prefix="/v1/chat", tags=["chat"])
 app.include_router(intelligence_router, prefix="/v1", tags=["intelligence"])
-
-
-@app.get("/sentry-debug")
-async def trigger_error():
-    division_by_zero = 1 / 0
-    return {"result": division_by_zero}
 

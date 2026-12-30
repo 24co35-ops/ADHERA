@@ -1,6 +1,7 @@
 # Workspace Rules & Skills — Adhera Project
 
 ## Core Workflow Rules
+
 1. **Repository**: [24co35-ops/ADHERA](https://github.com/24co35-ops/ADHERA)
 2. **Issue Tracker**: GitHub Issues with labels `needs-triage` and `ready-for-agent`.
 3. **Domain Documentation**:
@@ -10,6 +11,7 @@
    - [`CONTEXT.md`](file:///c:/Users/ASHWITH/Desktop/Adhera/docs/agents/CONTEXT.md)
 
 ## Coding Standards
+
 - **Backend (Python / FastAPI)**:
   - Enforce standard response models (`SuccessResponse`, `ErrorResponse`).
   - Use `datetime.now(timezone.utc)` for all UTC timestamp handling.

@@ -60,7 +60,7 @@ async def postgrest_exception_handler(request: Request, exc: APIError) -> JSONRe
         return create_error_response(504, "GATEWAY_TIMEOUT", "Database query timed out. Please try again.")
     if is_db_unavailable_error(exc):
         return create_error_response(503, "SERVICE_UNAVAILABLE", "Database service temporarily unavailable. Please try again.")
-    return create_error_response(503, "SERVICE_UNAVAILABLE", f"Database error: {getattr(exc, 'message', str(exc))}")
+    return create_error_response(503, "SERVICE_UNAVAILABLE", "Database error. Please try again.")
 
 
 async def timeout_exception_handler(request: Request, exc: httpx.TimeoutException) -> JSONResponse:

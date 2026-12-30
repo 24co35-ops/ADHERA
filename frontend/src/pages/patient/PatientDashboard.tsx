@@ -92,17 +92,25 @@ export const PatientDashboard: React.FC = () => {
   }, []);
 
   const handleDoseAction = async (reminderId: string, action: 'taken' | 'missed' | 'snooze') => {
+    // ponytail: optimistic removal for instant feedback; restore list on API error
+    const previousDoses = upcomingDoses;
+    if (action !== 'snooze') {
+      setUpcomingDoses((prev) => prev.filter((d) => (d.reminders?.id || d.id) !== reminderId));
+    }
     try {
       const res = await api.post<any>(`/doses/${reminderId}/${action}`);
       if (res.success) {
         if (action === 'taken') addToast('success', 'Dose recorded as taken! Great job.');
         else if (action === 'missed') addToast('warning', 'Dose marked as missed.');
-        else addToast('info', 'Dose snoozed for 15 minutes.');
+        else addToast('info', 'Dose snoozed for 10 minutes.');
 
-        // Refresh upcoming doses and analytics
+        // Refresh analytics/schedule in background to stay consistent with server state
         loadDashboardData();
+      } else {
+        setUpcomingDoses(previousDoses);
       }
     } catch (err: any) {
+      setUpcomingDoses(previousDoses);
       addToast('error', err.message || `Failed to record dose as ${action}`);
     }
   };
@@ -110,11 +118,7 @@ export const PatientDashboard: React.FC = () => {
   const handleExport = async (format: 'json' | 'csv') => {
     try {
       setExporting(true);
-      const res = await fetch(`/v1/profile/export?format=${format}`, {
-        headers: {
-          Authorization: `Bearer ${sessionStorage.getItem('adhera_token') || localStorage.getItem('adhera_token')}`,
-        },
-      });
+      const res = await adheraFetch(`/profile/export?format=${format}`);
 
       if (!res.ok) throw new Error('Export download failed');
       const blob = await res.blob();

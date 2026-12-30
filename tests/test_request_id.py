@@ -22,3 +22,12 @@ def test_request_id_propagated():
     response = client.get("/v1/health", headers={"X-Request-ID": test_id})
     assert response.status_code == 200
     assert response.headers.get("X-Request-ID") == test_id
+
+
+def test_security_headers_and_no_sentry_debug():
+    """API responses include baseline security headers and expose no debug crash route."""
+    res = client.get("/v1/health")
+    assert res.headers.get("X-Content-Type-Options") == "nosniff"
+    assert res.headers.get("X-Frame-Options") == "DENY"
+    assert res.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+    assert client.get("/sentry-debug").status_code == 404
